@@ -1,0 +1,450 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PYAI Chatbot</title>
+    <!-- Toastr CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    />
+
+    <!-- jQuery + Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Chrome, Edge, Safari */
+      ::-webkit-scrollbar {
+        width: 8px; /* scrollbar ki width */
+        background: transparent; /* track ka background */
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 0, 0, 0.3); /* scroll thumb color */
+        border-radius: 4px; /* round corners */
+      }
+
+      /* Firefox */
+      * {
+        scrollbar-width: thin; /* thin scrollbar */
+        scrollbar-color: rgba(0, 0, 0, 0.3) transparent; /* thumb + track */
+      }
+
+      .toast-tailwind {
+        background-color: #1e293b !important;
+        color: #f1f5f9 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        font-family: sans-serif;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+      }
+
+      /* Progress bar */
+      .toast-tailwind .toast-progress {
+        background: linear-gradient(to right, #3b82f6, #8b5cf6) !important;
+        /* blue → purple */
+        height: 4px !important;
+        border-radius: 0.25rem !important;
+      }
+
+      html,
+      body {
+        overscroll-behavior: none;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 h-screen"
+  >
+    <div class="flex h-screen">
+      <!-- Sidebar -->
+      <div
+        id="sidebar"
+        class="w-64 bg-slate-800 border-r border-slate-700 flex flex-col transition-all duration-300"
+      >
+        <!-- Logo -->
+        <div class="p-4 flex items-center gap-2">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center">
+            <img src="{% static 'logo2.png' %}" alt=" " />
+          </div>
+          <span class="font-bold text-white text-lg">PYAI</span>
+        </div>
+
+        <!-- New Chat Button -->
+        <button
+          class="mx-4 mb-4 flex items-center justify-center py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium transition-all"
+          onclick="newChatBtnClicked()"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            ></path>
+          </svg>
+          New Chat
+        </button>
+
+        <!-- Recent Chats -->
+        <div class="flex-1 overflow-y-auto px-3 space-y-2">
+          <div class="text-xs text-slate-400 font-semibold px-2 py-2">
+            Recent Chats
+          </div>
+          <button
+            class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700 text-slate-300 text-sm transition-colors truncate"
+            onclick="recentChatBtnClicked()"
+          >
+            Demo 1
+          </button>
+          <button
+            class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700 text-slate-300 text-sm transition-colors truncate"
+            onclick="recentChatBtnClicked()"
+          >
+            Demo 2
+          </button>
+          <button
+            class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-700 text-slate-300 text-sm transition-colors truncate"
+            onclick="recentChatBtnClicked()"
+          >
+            Demo 3
+          </button>
+        </div>
+
+        <!-- Settings -->
+        <div class="border-t border-slate-700 p-3 space-y-2">
+          <button
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-700 text-slate-300 text-sm transition-colors"
+            onclick="settingBtnClicked()"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+              ></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              ></path>
+            </svg>
+            Settings
+          </button>
+          <button
+            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-700 text-slate-300 text-sm transition-colors"
+            onclick="localStorage.removeItem('user'); window.location.href = '/login';"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+              ></path>
+            </svg>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Chat Area -->
+      <div class="flex-1 flex flex-col">
+        <!-- Header -->
+        <div
+          class="border-b border-slate-700 bg-slate-800/50 backdrop-blur px-6 py-4 flex items-center justify-between"
+        >
+          <button
+            id="toggleSidebar"
+            class="p-2 hover:bg-slate-700 rounded-lg transition-colors text-slate-300"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              ></path>
+            </svg>
+          </button>
+          <h1 class="text-xl font-semibold text-white">AI Assistant</h1>
+          <div
+            class="w-8 h-8 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-user-icon lucide-user"
+            >
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div
+          id="messagesContainer"
+          class="flex-1 overflow-y-auto p-6 space-y-4"
+        >
+          <div class="flex justify-start">
+            <div
+              class="max-w-md px-4 py-3 rounded-lg bg-slate-700 text-slate-100"
+            >
+              <p>Hello! I'm your AI assistant. How can I help you today?</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div
+          class="border-t border-slate-700 bg-slate-800/50 backdrop-blur p-4"
+        >
+          <div class="flex gap-3 max-w-4xl mx-auto">
+            <input
+              id="messageInput"
+              type="text"
+              placeholder="Start typing... (Ctrl+K)"
+              class="flex-1 px-4 py-3 rounded-lg bg-slate-700 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+            />
+            <button
+              id="sendBtn"
+              class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white rounded-lg font-medium transition-all flex items-center gap-2"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                ></path>
+              </svg>
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Warning overlay -->
+    <div
+      id="largeScreenWarning"
+      class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center text-white text-center p-6 text-xl z-50 hidden"
+    >
+      ⚠️ This app is designed for large screen devices only. Please use a
+      desktop.
+    </div>
+
+    <script>
+      function checkScreenSize() {
+        const warning = document.getElementById("largeScreenWarning");
+        const bodyChildren = Array.from(document.body.children).filter(
+          (el) => el !== warning
+        );
+
+        if (window.innerWidth <= 1024) {
+          bodyChildren.forEach((el) => (el.style.display = "none"));
+          // Show warning
+          warning.style.display = "flex";
+        } else {
+          warning.style.display = "none";
+        }
+      }
+
+      // Run on page load
+      checkScreenSize();
+
+      // Run on window resize
+      window.addEventListener("resize", checkScreenSize);
+    </script>
+    <script>
+      if (localStorage.getItem("user") || "") {
+        if (localStorage.getItem("rememberMe") === "false") {
+          localStorage.removeItem("user");
+        }
+      } else {
+        // No user, redirect to login
+        window.location.href = "/login";
+      }
+    </script>
+    <script>
+      const messagesContainer = document.getElementById("messagesContainer");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const toggleSidebar = document.getElementById("toggleSidebar");
+      const sidebar = document.getElementById("sidebar");
+
+      function addMessage(text, type) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `flex ${
+          type === "user" ? "justify-end" : "justify-start"
+        }`;
+
+        const messageBubble = document.createElement("div");
+        messageBubble.className = `max-w-md px-4 py-3 rounded-lg ${
+          type === "user"
+            ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white"
+            : "bg-slate-700 text-slate-100"
+        }`;
+        messageBubble.textContent = text;
+
+        messageDiv.appendChild(messageBubble);
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      async function sendMessage() {
+        const text = messageInput.value.trim();
+        if (!text) return;
+
+        sendBtn.disabled = true;
+
+        // Show user message
+        addMessage(text, "user");
+        messageInput.value = "";
+
+        // Loading indicator
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className = "flex justify-start";
+        const loadingBubble = document.createElement("div");
+        loadingBubble.className =
+          "max-w-md px-4 py-3 rounded-lg bg-slate-700 text-slate-100 animate-pulse";
+        loadingBubble.textContent = "Typing...";
+        loadingDiv.appendChild(loadingBubble);
+        messagesContainer.appendChild(loadingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        try {
+          const res = await fetch(
+            `/api/ai_prompt/?prompt=${encodeURIComponent(text)}`
+          );
+          if (!res.ok) {
+            toastr.error("Network response was not ok");
+            return;
+          }
+          const data = await res.json();
+          addMessage(data.answer || "No response received.", "bot");
+        } catch (err) {
+          addMessage("❌ Error: Unable to connect to server.", "bot");
+          console.log(err);
+        } finally {
+          messagesContainer.removeChild(loadingDiv);
+          sendBtn.disabled = false;
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      messageInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      toggleSidebar.addEventListener("click", () => {
+        sidebar.classList.toggle("hidden");
+        sidebar.classList.toggle("flex");
+      });
+
+      document.addEventListener("keydown", function (event) {
+        // Check for Ctrl+K (Windows/Linux) or Cmd+K (Mac)
+        if (
+          (event.ctrlKey || event.metaKey) &&
+          event.key.toLowerCase() === "k"
+        ) {
+          event.preventDefault();
+          const input = document.getElementById("messageInput");
+          if (input) {
+            input.focus(); // Move cursor to input
+          }
+        }
+      });
+
+      function settingBtnClicked() {
+        toastr.info("Settings feature is coming soon!", "Info", {
+          positionClass: "toast-top-right",
+          timeOut: 3000,
+          closeButton: true,
+          progressBar: true,
+          toastClass: "toast toast-tailwind",
+          progressClass: "toast-progress",
+          tapToDismiss: true,
+          newestOnTop: true,
+          preventDuplicates: true,
+        });
+      }
+    </script>
+    <script>
+      // Detect if user is on Mac
+      const isMac = navigator.platform.toUpperCase().includes("MAC");
+      const input = document.getElementById("messageInput");
+
+      if (isMac) {
+        input.placeholder = "Start typing... (⌘K)";
+      } else {
+        input.placeholder = "Start typing... (Ctrl+K)";
+      }
+    </script>
+    <script>
+      function recentChatBtnClicked() {
+        toastr.info("Recent chats feature is coming soon!", "Info", {
+          positionClass: "toast-top-right",
+          timeOut: 3000,
+          closeButton: true,
+          progressBar: true,
+          toastClass: "toast toast-tailwind",
+          progressClass: "toast-progress",
+          tapToDismiss: true,
+          newestOnTop: true,
+          preventDuplicates: true,
+        });
+      }
+      function newChatBtnClicked() {
+        const messagesContainer = document.getElementById("messagesContainer");
+        messagesContainer.innerHTML = "";
+        addMessage(
+          "Hello! I'm your AI assistant. How can I help you today?",
+          "bot"
+        );
+      }
+    </script>
+  </body>
+</html>
